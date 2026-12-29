@@ -39,7 +39,13 @@ table { width:100%; border-collapse:collapse; font-size:15px; }
 th { text-align:left; font-size:13px; color:var(--sub); padding:6px 4px; border-bottom:1px solid var(--line); }
 td { padding:8px 4px; border-bottom:1px solid #EEF1F5; font-variant-numeric:tabular-nums; }
 td.r, th.r { text-align:right; }
-ol { margin:0; padding-left:22px; line-height:1.9; }
+.st { display:flex; gap:10px; padding:10px 0; }
+.st + .st { border-top:1px solid #EEF1F5; }
+.st > b { flex:none; width:28px; height:28px; border-radius:50%; background:var(--main); color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
+.st > div { flex:1; min-width:0; }
+.st strong { display:block; line-height:28px; }
+.st p { margin:2px 0 0; color:#334155; line-height:1.6; }
+.st img { display:block; width:100%; margin-top:8px; border-radius:10px; border:1px solid var(--line); }
 .sk { display:flex; align-items:center; gap:10px; padding:6px 0; }
 .sk + .sk { border-top:1px solid #EEF1F5; }
 .sk span { flex:1; font-weight:700; }
@@ -76,11 +82,7 @@ ol { margin:0; padding-left:22px; line-height:1.9; }
 
   <details class="card">
     <summary>更換步驟</summary>
-    <ol>
-      <li>關電源</li>
-      <li>水閥關掉（垂直才是關）</li>
-      <li>關紅色開關（和白管成平行方向）</li>
-    </ol>
+    <div id="steps"><div class="st"><b>1</b><div><strong>關電源</strong></div></div><div class="st"><b>2</b><div><strong>關水</strong><p>黑色把手的開關壞了，不要用。用一字螺絲起子轉它下面那顆一字止水閥，逆時鐘是關。</p><img src="sop/valve.jpg" alt="關水" loading="lazy"></div></div><div class="st"><b>3</b><div><strong>換新的</strong><p>濾芯、樹脂或愛惠普，舊的拆下、新的裝上。</p></div></div><div class="st"><b>4</b><div><strong>開水</strong><p>用一字螺絲起子把同一顆止水閥順時鐘轉開。</p></div></div><div class="st"><b>5</b><div><strong>排髒水</strong><p>紅色把手轉成橫的，髒水從白管排掉，大約排 3 分鐘。</p><img src="sop/red-drain.jpg" alt="排髒水" loading="lazy"></div></div><div class="st"><b>6</b><div><strong>關排水</strong><p>紅色把手轉回朝下（和白管同方向），這是平常的位置。</p><img src="sop/red-closed.jpg" alt="關排水" loading="lazy"></div></div><div class="st"><b>7</b><div><strong>開電源</strong></div></div><div class="st"><b>8</b><div><strong>記下來</strong><p>回到最上面點換掉的那一顆，按「記下來」。</p></div></div></div>
   </details>
 </div>
 
@@ -143,6 +145,11 @@ function render() {
   document.getElementById("stock").innerHTML = ITEMS.map(function (name) {
     var n = Number(stock[name]) || 0;
     return '<div class="sk"><span>' + name + (DB.stockNote && DB.stockNote[name] ? ' <small>' + DB.stockNote[name] + '</small>' : '') + '</span><button class="sm" onclick="chgStock(\'' + name + '\',-1)">－</button><b' + (n ? "" : ' class="zero"') + '>' + n + '</b><button class="sm" onclick="chgStock(\'' + name + '\',1)">＋</button></div>';
+  }).join("");
+
+  document.getElementById("steps").innerHTML = (DB.steps || []).map(function (s, i) {
+    if (typeof s === "string") s = { t: s };
+    return '<div class="st"><b>' + (i + 1) + '</b><div><strong>' + s.t + '</strong>' + (s.d ? '<p>' + s.d + '</p>' : '') + (s.img ? '<img src="' + s.img + '" alt="' + s.t + '" loading="lazy">' : '') + '</div></div>';
   }).join("");
 
   var rows = "";
