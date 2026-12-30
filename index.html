@@ -144,7 +144,7 @@ function say(t) { document.getElementById("cloud").textContent = t; }
 function sync() {
   if (!cloud) return;
   if (busy) { again = true; return; }
-  busy = true; say(pending() ? "等待存到雲端" : "已存雲端");
+  busy = true; say(pending() ? "等待存到雲端" : "讀取雲端…");
   var sent = Object.assign({}, loc.out), sd = loc.sd, ok = false;
   fetch(cloud.url, { method: "POST", body: JSON.stringify({ key: cloud.key, since: 0, set: sd ? { stock: stock, base: DB.updatedAt } : null, ops: Object.keys(sent).map(function (id) { return { id: id, e: sent[id].e }; }) }) })
     .then(function (r) { return r.json(); }).then(function (j) {
