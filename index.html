@@ -57,8 +57,40 @@ td.r, th.r { text-align:right; }
 </style>
 </head>
 <body>
+<div id="a2h" hidden style="position:relative;z-index:9;background:#0D5E58;color:#fff;padding:calc(10px + env(safe-area-inset-top)) 12px 10px;display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700">
+  <img src="icon-180.png" alt="" width="44" height="44" style="flex:none"><span style="flex:1;line-height:1.35">把「飲水機濾芯」放到手機桌面</span>
+  <button type="button" id="a2hGo" style="flex:none;border:0;background:#ffd98a;color:#12304f;font:inherit;min-height:46px;height:auto;padding:0 14px">加到桌面</button>
+  <button type="button" id="a2hNo" aria-label="關閉" style="flex:none;border:0;background:none;color:#fff;font:inherit;font-size:24px;width:44px;height:46px;padding:0">×</button>
+</div>
+<div id="a2hHelp" hidden role="dialog" aria-modal="true" style="position:fixed;inset:0;z-index:20;background:rgba(10,32,56,.6);display:flex;align-items:flex-end;justify-content:center">
+  <div style="background:#fff;color:#12304f;width:100%;max-width:560px;padding:22px 20px calc(22px + env(safe-area-inset-bottom));font-size:19px;line-height:1.7">
+    <b style="font-size:23px">加到桌面</b><ol id="a2hSteps" style="margin:10px 0 18px;padding-left:28px"></ol>
+    <button type="button" id="a2hOk" style="width:100%;min-height:56px;height:auto;border:0;background:#0D5E58;color:#fff;font:inherit;font-weight:800">知道了</button>
+  </div>
+</div>
+<script>
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, u = navigator.userAgent, ask = null, no = false;
+  var ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1), mobile = ios || /Android/.test(u);
+  var app = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  var inside = ios ? !/Safari\//.test(u) || /Line\/|FBAN|FBAV|Instagram|CriOS|FxiOS|GSA\//.test(u) : /Line\/|FBAN|FBAV|Instagram|; wv\)/.test(u); // LINE、Claude 等 App 裡打開的
+  try { no = sessionStorage.a2h === '1'; } catch (e) {}
+  function show(e, on) { e.hidden = !on; e.style.display = on ? 'flex' : 'none'; }
+  show($('a2hHelp'), false); show($('a2h'), mobile && !app && !no);
+  addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); ask = e; });
+  addEventListener('appinstalled', function () { show($('a2h'), false); });
+  $('a2hNo').onclick = function () { show($('a2h'), false); try { sessionStorage.a2h = '1'; } catch (e) {} };
+  $('a2hOk').onclick = function () { show($('a2hHelp'), false); };
+  $('a2hGo').onclick = function () {
+    if (ask) { ask.prompt(); ask = null; return; }
+    var s = ios ? ['點 <b>分享</b> 按鈕（方框加向上箭頭）', '往下找到 <b>加入主畫面</b>，點它', '右上角按 <b>加入</b>，完成'] : ['點右上角的 <b>⋮</b>', '點 <b>加到主畫面</b>', '按 <b>新增</b>，完成'];
+    if (inside) s.unshift(ios ? '這裡不能直接加。先從選單選 <b>用 Safari 開啟</b>' : '這裡不能直接加。先從選單選 <b>用 Chrome 開啟</b>');
+    $('a2hSteps').innerHTML = s.map(function (x) { return '<li>' + x + '</li>'; }).join(''); show($('a2hHelp'), true);
+  };
+})();
+</script>
 <div class="wrap">
-  <h1>飲水機濾芯紀錄</h1>
+  <h1>飲水機濾芯紀錄<small id="cloud" style="display:block;font-size:13px;font-weight:500;opacity:.9"></small></h1>
 
   <div class="card">
     <div class="stats" id="stats"><div class="stat"><div class="n">濾芯</div><div class="l">2027/02/23</div></div><div class="stat"><div class="n">樹脂</div><div class="l">2027/04/07</div></div><div class="stat due"><div class="n">愛惠普</div><div class="l">該換了</div></div></div>
@@ -102,7 +134,49 @@ function build() {
   stock = {}; ITEMS.forEach(function (n) { stock[n] = Number((loc.stock || DB.stock)[n]) || 0; });
 }
 function save() { try { localStorage.setItem(LKEY, JSON.stringify(loc)); } catch (e) {} }
-function saveStock() { loc.stock = stock; save(); }
+/* Google 雲端：專用連結 #c=部署編號.密碼，打開就自動連上。loc.out 是還沒上傳的，loc.sd 是庫存還沒上傳 */
+var CK = "waterFilterCloud", cloud = null, busy = false, again = false;
+try { cloud = JSON.parse(localStorage.getItem(CK)); } catch (e) {}
+function idOf(r) { return "w-" + r.date + "-" + r.items.map(function (n) { return ITEMS.indexOf(n); }).sort().join(""); }
+function mark(r, e) { loc.out = loc.out || {}; loc.out[idOf(r)] = { e: e, n: Date.now() + Math.random() }; }
+function pending() { return Object.keys(loc.out || {}).length + (loc.sd ? 1 : 0); }
+function say(t) { document.getElementById("cloud").textContent = t; }
+function sync() {
+  if (!cloud) return;
+  if (busy) { again = true; return; }
+  busy = true; say(pending() ? "等待存到雲端" : "已存雲端");
+  var sent = Object.assign({}, loc.out), sd = loc.sd, ok = false;
+  fetch(cloud.url, { method: "POST", body: JSON.stringify({ key: cloud.key, since: 0, set: sd ? { stock: stock, base: DB.updatedAt } : null, ops: Object.keys(sent).map(function (id) { return { id: id, e: sent[id].e }; }) }) })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      if (!j.ok) { say(j.err === "key" ? "連結的密碼不對" : "等待存到雲端"); return; }
+      ok = true; loc.out = loc.out || {};
+      Object.keys(sent).forEach(function (id) { if (loc.out[id] && loc.out[id].n === sent[id].n) delete loc.out[id]; });
+      j.rows.forEach(function (x) {
+        if (loc.out[x.id]) return;
+        var m = /^w-(\d{4}-\d\d-\d\d)-(\d+)$/.exec(x.id); if (!m) return;
+        var r = { date: m[1], items: m[2].split("").map(function (i) { return ITEMS[+i]; }).filter(Boolean) }, k = kOf(r);
+        loc.adds = loc.adds.filter(function (a) { return kOf(a) !== k; }); loc.dels = loc.dels.filter(function (d) { return d !== k; });
+        if (x.e) loc.adds.push(r); else loc.dels.push(k);
+      });
+      if (loc.sd === sd) { delete loc.sd; if (j.set && j.set.stock && j.set.base === DB.updatedAt) loc.stock = j.set.stock; }
+      save(); build(); render(); say(pending() ? "等待存到雲端" : "已存雲端");
+    }).catch(function () { say(pending() ? "等待存到雲端（沒網路）" : "沒網路"); }).then(function () { busy = false; if (ok && (again || pending())) { again = false; sync(); } again = false; });
+}
+function cloudStart() {
+  var m = /^#c=([\w-]+)\.(\w{20,})$/.exec(location.hash);
+  if (m && (!cloud || cloud.key !== m[2])) {
+    cloud = { url: "https://script.google.com/macros/s/" + m[1] + "/exec", key: m[2] };
+    try { localStorage.setItem(CK, JSON.stringify(cloud)); } catch (e) {}
+    loc.adds.forEach(function (r) { mark(r, { date: r.date, items: r.items }); });
+    loc.dels.forEach(function (k) { var p = k.split("|"); mark({ date: p[0], items: p[1].split(",") }, null); });
+    if (loc.stock) loc.sd = Date.now();
+    save();
+  }
+  sync();
+  window.addEventListener("online", sync);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) sync(); });
+}
+function saveStock() { loc.stock = stock; loc.sd = Date.now() + Math.random(); save(); sync(); }
 function chgStock(name, d) { stock[name] = Math.max(0, (Number(stock[name]) || 0) + d); saveStock(); render(); }
 function day(s) { var p = s.split("-"); return Date.UTC(+p[0], +p[1] - 1, +p[2]) / 86400000; }
 function fromDay(n) { return new Date(n * 86400000).toISOString().slice(0, 10); }
@@ -166,16 +240,17 @@ function addRec() {
   if (!confirm(items.join("、") + (d === todayStr() ? " 是今天換的嗎？" : " 是 " + slash(d) + " 換的嗎？"))) return;
   var r = { date: d, items: items }, k = kOf(r), di = loc.dels.indexOf(k);
   if (di >= 0) loc.dels.splice(di, 1); else loc.adds.push(r);
-  items.forEach(function (x) { stock[x] = Math.max(0, (Number(stock[x]) || 0) - 1); }); loc.stock = stock;
+  items.forEach(function (x) { stock[x] = Math.max(0, (Number(stock[x]) || 0) - 1); }); loc.stock = stock; loc.sd = Date.now() + Math.random(); mark(r, { date: d, items: items });
   sel = {}; document.getElementById("fDate").value = todayStr();
-  save(); build(); render();
+  save(); build(); render(); sync();
 }
 function delRec(i) {
   if (!confirm("刪除 " + slash(recs[i].date) + " 這筆？")) return;
   var k = kOf(recs[i]);
   loc.adds = loc.adds.filter(function (r) { return kOf(r) !== k; });
   if (loc.dels.indexOf(k) < 0) loc.dels.push(k);
-  save(); build(); render();
+  mark(recs[i], null);
+  save(); build(); render(); sync();
 }
 function exportData() {
   var out = { updatedAt: todayStr() + " " + new Date().toTimeString().slice(0, 5), items: ITEMS, cycleMonths: CYCLE, stock: stock, stockNote: DB.stockNote || {}, steps: DB.steps, records: recs };
@@ -184,7 +259,7 @@ function exportData() {
   a.download = "飲水機濾芯資料庫.js"; a.click();
 }
 document.getElementById("fDate").value = todayStr();
-if (DB) { build(); render(); }
+if (DB) { build(); render(); cloudStart(); }
 </script>
 </body>
 </html>
