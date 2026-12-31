@@ -2,58 +2,81 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#0F766E">
 <title>飲水機濾芯紀錄</title>
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-180.png">
 <meta name="apple-mobile-web-app-title" content="飲水機濾芯">
 <style>
-:root { --ink:#0F172A; --sub:#64748B; --line:#D8DEE8; --bg:#EAF4F2; --card:#FFFFFF; --main:#0F766E; --warn:#C2410C; }
-* { box-sizing: border-box; }
+:root { --ink:#0B1F1D; --sub:#6B7C7A; --line:#E6ECEB; --bg:#F1F5F4; --main:#0F766E; --deep:#0B4F4A; --soft:#E3F3F0; --warn:#D9480F; }
+* { box-sizing:border-box; }
 [hidden] { display:none !important; }
-body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif; font-size:16px; }
-.wrap { max-width:560px; margin:0 auto; padding:16px 14px 40px; }
-h1 { font-size:20px; margin:0 0 12px; padding:16px; border-radius:12px; color:#fff; background:linear-gradient(135deg,#14A094,#0D5E58); }
-h2 { font-size:15px; margin:0 0 10px; color:var(--sub); font-weight:700; }
-.card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
-.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
-.stat { border:1px solid #BFE3DE; border-radius:10px; padding:10px 6px; text-align:center; cursor:pointer; user-select:none; background:#E6F4F2; }
+body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Microsoft JhengHei",sans-serif; font-size:16px; -webkit-font-smoothing:antialiased; -webkit-tap-highlight-color:transparent; }
+.hero { background:linear-gradient(160deg,#1BB0A2 0%,#0F766E 55%,#0B4F4A 100%); color:#fff; padding:calc(18px + env(safe-area-inset-top)) 22px 84px; border-radius:0 0 30px 30px; }
+.hero .in, .wrap { max-width:560px; margin:0 auto; }
+.top { display:flex; justify-content:space-between; align-items:baseline; gap:10px; }
+h1 { font-size:15px; font-weight:600; margin:0; letter-spacing:.1em; opacity:.85; }
+#cloud { font-size:12px; opacity:.75; }
+.next { margin-top:20px; }
+.next .k { font-size:14px; opacity:.8; }
+.next .v { font-size:36px; font-weight:800; line-height:1.2; margin-top:2px; }
+.next .s { font-size:16px; opacity:.92; margin-top:2px; font-variant-numeric:tabular-nums; }
+.next.due .v { color:#FFD98A; }
+.wrap { padding:0 16px calc(32px + env(safe-area-inset-bottom)); margin-top:-62px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.stat { background:#fff; border:2px solid transparent; border-radius:18px; padding:12px 4px; text-align:center; cursor:pointer; user-select:none; box-shadow:0 8px 20px rgba(11,79,74,.13); transition:transform .12s; }
+.stat:active { transform:scale(.97); }
 .stat .n { font-size:15px; font-weight:700; }
-.stat .d { color:var(--main); font-size:30px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.25; }
+.ring { position:relative; width:78px; height:78px; margin:8px auto 6px; }
+.ring svg { display:block; width:100%; height:100%; transform:rotate(-90deg); }
+.ring circle { fill:none; stroke-width:7; stroke-linecap:round; }
+.ring .bg { stroke:#E6EEEC; }
+.ring .fg { stroke:var(--main); }
+.ring .d { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:25px; font-weight:800; line-height:1; color:var(--deep); font-variant-numeric:tabular-nums; }
+.ring .d.long { font-size:19px; }
+.ring .d small { font-size:11px; font-weight:600; color:var(--sub); margin-top:3px; }
 .stat .l { font-size:13px; color:var(--sub); font-variant-numeric:tabular-nums; }
-.stat.due { background:#FFEDD5; border-color:#FDBA74; }
-.stat.due .d, .stat.due .l { color:var(--warn); }
-.stat.on { border-color:var(--main); background:var(--main); }
-.stat.on .n, .stat.on .d, .stat.on .l { color:#fff; }
-#act { margin-top:10px; }
-#buy { margin-top:10px; color:var(--warn); font-weight:800; }
-details.card > summary { font-size:15px; color:var(--sub); font-weight:700; cursor:pointer; }
-details.card[open] > summary { margin-bottom:10px; }
-.row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-input[type=date] { height:42px; border:1px solid var(--line); border-radius:8px; padding:0 10px; font-size:16px; font-family:inherit; flex:1 1 150px; min-width:0; }
-button { height:42px; border-radius:8px; border:1px solid var(--line); background:#fff; font-size:15px; font-weight:700; font-family:inherit; padding:0 14px; cursor:pointer; color:var(--ink); }
-button.main { background:var(--main); border-color:var(--main); color:#fff; flex:1 1 100%; }
-button.sm { height:30px; padding:0 9px; font-size:13px; font-weight:600; color:var(--sub); }
+.stat.due .fg { stroke:var(--warn); }
+.stat.due .d, .stat.due .d small, .stat.due .l { color:var(--warn); }
+.stat.on { border-color:var(--main); background:var(--soft); }
+#act { display:flex; gap:10px; margin-top:12px; background:#fff; border-radius:18px; padding:12px; box-shadow:0 8px 20px rgba(11,79,74,.10); }
+#buy { margin-top:12px; background:#FFF1E6; color:var(--warn); font-weight:700; border-radius:14px; padding:12px 16px; }
+.group { margin-top:14px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 2px 10px rgba(11,79,74,.06); }
+details + details { border-top:1px solid var(--line); }
+summary { list-style:none; display:flex; align-items:center; justify-content:space-between; padding:17px 18px; font-size:16px; font-weight:600; cursor:pointer; }
+summary::-webkit-details-marker { display:none; }
+summary::after { content:""; width:9px; height:9px; margin-right:4px; border-right:2px solid #9FB0AD; border-bottom:2px solid #9FB0AD; transform:rotate(-45deg); transition:transform .15s; }
+details[open] > summary::after { transform:rotate(45deg); }
+.body { padding:0 18px 16px; }
+input[type=date] { flex:1 1 0; min-width:0; height:48px; border:1px solid var(--line); border-radius:14px; padding:0 12px; font-size:16px; font-family:inherit; color:var(--ink); background:#fff; }
+button { height:42px; border-radius:12px; border:1px solid var(--line); background:#fff; font-size:15px; font-weight:700; font-family:inherit; padding:0 14px; cursor:pointer; color:var(--ink); }
+button.main { flex:1 1 0; height:48px; border:0; border-radius:14px; background:var(--main); color:#fff; font-size:17px; }
+button.sm { height:32px; padding:0 10px; font-size:13px; font-weight:600; color:var(--sub); }
 table { width:100%; border-collapse:collapse; font-size:15px; }
-th { text-align:left; font-size:13px; color:var(--sub); padding:6px 4px; border-bottom:1px solid var(--line); }
-td { padding:8px 4px; border-bottom:1px solid #EEF1F5; font-variant-numeric:tabular-nums; }
+th { text-align:left; font-size:13px; font-weight:600; color:var(--sub); padding:6px 4px; border-bottom:1px solid var(--line); }
+td { padding:10px 4px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+tr:last-child td { border-bottom:0; }
 td.r, th.r { text-align:right; }
-.st { display:flex; gap:10px; padding:10px 0; }
-.st + .st { border-top:1px solid #EEF1F5; }
+.st { position:relative; display:flex; gap:12px; padding:0 0 18px; }
+.st:last-child { padding-bottom:0; }
+.st:not(:last-child)::before { content:""; position:absolute; left:14px; top:30px; bottom:2px; width:2px; margin-left:-1px; background:#CFE3E0; }
 .st > b { flex:none; width:28px; height:28px; border-radius:50%; background:var(--main); color:#fff; font-size:14px; display:flex; align-items:center; justify-content:center; }
 .st > div { flex:1; min-width:0; }
-.st strong { display:block; line-height:28px; }
-.st p { margin:2px 0 0; color:#334155; line-height:1.6; }
-.st img { display:block; width:100%; margin-top:8px; border-radius:10px; border:1px solid var(--line); }
-.sk { display:flex; align-items:center; gap:10px; padding:6px 0; }
-.sk + .sk { border-top:1px solid #EEF1F5; }
-.sk span { flex:1; font-weight:700; }
-.sk small { font-weight:500; color:var(--sub); font-size:13px; margin-left:6px; }
-.sk b { width:34px; text-align:center; font-size:19px; font-variant-numeric:tabular-nums; }
+.st strong { display:block; line-height:28px; font-size:17px; }
+.st p { margin:2px 0 0; color:#40524F; line-height:1.65; }
+.st img { display:block; width:100%; margin-top:10px; border-radius:14px; }
+.sk { display:flex; align-items:center; gap:10px; padding:10px 0; }
+.sk + .sk { border-top:1px solid var(--line); }
+.sk span { flex:1; font-weight:600; }
+.sk small { display:block; font-weight:400; color:var(--sub); font-size:13px; margin-top:2px; }
+.sk b { width:30px; text-align:center; font-size:20px; font-variant-numeric:tabular-nums; }
 .sk b.zero { color:var(--warn); }
-.sk button { width:38px; height:34px; font-size:17px; color:var(--ink); }
-.foot { display:flex; gap:8px; justify-content:flex-end; }
+.sk button { width:38px; height:38px; padding:0; border-radius:50%; border:0; background:var(--soft); font-size:19px; color:var(--deep); }
+.foot { display:flex; justify-content:flex-end; margin-top:10px; }
 </style>
 </head>
 <body>
@@ -89,33 +112,35 @@ td.r, th.r { text-align:right; }
   };
 })();
 </script>
+<header class="hero"><div class="in">
+  <div class="top"><h1>飲水機濾芯</h1><small id="cloud"></small></div>
+  <div class="next" id="next"><div class="k">下一個要換</div><div class="v">濾芯</div><div class="s">2027/02/23</div></div>
+</div></header>
 <div class="wrap">
-  <h1>飲水機濾芯紀錄<small id="cloud" style="display:block;font-size:13px;font-weight:500;opacity:.9"></small></h1>
-
-  <div class="card">
-    <div class="stats" id="stats"><div class="stat"><div class="n">濾芯</div><div class="l">2027/02/23</div></div><div class="stat"><div class="n">樹脂</div><div class="l">2027/04/07</div></div><div class="stat due"><div class="n">愛惠普</div><div class="l">該換了</div></div></div>
-    <div class="row" id="act" hidden>
-      <input type="date" id="fDate">
-      <button class="main" onclick="addRec()">記下來</button>
-    </div>
-    <div id="buy" hidden></div>
+  <div class="stats" id="stats"><div class="stat"><div class="n">濾芯</div><div class="l">2027/02/23</div></div><div class="stat"><div class="n">樹脂</div><div class="l">2027/04/07</div></div><div class="stat due"><div class="n">愛惠普</div><div class="l">該換了</div></div></div>
+  <div id="act" hidden>
+    <input type="date" id="fDate">
+    <button class="main" onclick="addRec()">記下來</button>
   </div>
+  <div id="buy" hidden></div>
 
-  <details class="card">
-    <summary>庫存</summary>
-    <div id="stock"><div class="sk"><span>濾芯 <small>5 微米</small></span><b>4</b></div><div class="sk"><span>樹脂</span><b>1</b></div><div class="sk"><span>愛惠普 <small>已訂 1 支，約 12/24～12/25 到貨</small></span><b>1</b></div></div>
-  </details>
-
-  <details class="card">
-    <summary>更換紀錄</summary>
-    <table><thead><tr><th>日期</th><th>項目</th><th class="r">間隔</th><th></th></tr></thead><tbody id="list"><tr><td>2026/12/23</td><td>濾芯、樹脂</td><td class="r">125 天</td><td></td></tr><tr><td>2026/08/20</td><td>濾芯</td><td class="r">77 天</td><td></td></tr><tr><td>2026/06/04</td><td>濾芯、樹脂</td><td class="r">162 天</td><td></td></tr><tr><td>2025/12/24</td><td>濾芯、樹脂</td><td class="r">262 天</td><td></td></tr><tr><td>2025/04/06</td><td>濾芯、樹脂</td><td class="r">159 天</td><td></td></tr><tr><td>2024/10/29</td><td>濾芯</td><td class="r">94 天</td><td></td></tr><tr><td>2024/07/27</td><td>濾芯、樹脂</td><td class="r">110 天</td><td></td></tr><tr><td>2024/04/08</td><td>濾芯、樹脂</td><td class="r">89 天</td><td></td></tr><tr><td>2024/01/10</td><td>濾芯、樹脂</td><td class="r">71 天</td><td></td></tr><tr><td>2023/10/31</td><td>濾芯</td><td class="r">104 天</td><td></td></tr><tr><td>2023/07/19</td><td>濾芯、樹脂、愛惠普</td><td class="r">83 天</td><td></td></tr><tr><td>2023/04/27</td><td>濾芯、樹脂</td><td class="r">106 天</td><td></td></tr><tr><td>2023/01/11</td><td>濾芯、樹脂</td><td class="r">66 天</td><td></td></tr><tr><td>2022/11/06</td><td>濾芯、樹脂</td><td class="r"></td><td></td></tr></tbody></table>
-    <div class="foot" style="margin-top:10px"><button class="sm" onclick="exportData()">匯出資料庫</button></div>
-  </details>
-
-  <details class="card">
-    <summary>更換步驟</summary>
-    <div id="steps"><div class="st"><b>1</b><div><strong>關電源</strong></div></div><div class="st"><b>2</b><div><strong>關水</strong><p>黑色把手的開關壞了，不要用。用一字螺絲起子轉它下面那顆一字止水閥，逆時鐘是關。</p><img src="sop/valve.jpg" alt="關水" loading="lazy"></div></div><div class="st"><b>3</b><div><strong>換新的</strong><p>濾芯、樹脂或愛惠普，舊的拆下、新的裝上。</p></div></div><div class="st"><b>4</b><div><strong>開水</strong><p>用一字螺絲起子把同一顆止水閥順時鐘轉開。</p></div></div><div class="st"><b>5</b><div><strong>排髒水</strong><p>紅色把手順時鐘轉成順著水管（朝下），髒水從白管排掉，大約排 3 分鐘。</p><img src="sop/red-flush.jpg" alt="排髒水" loading="lazy"></div></div><div class="st"><b>6</b><div><strong>關排水</strong><p>紅色把手轉回和水管垂直（橫的），這是正常使用的位置，壓力錶看得到壓力才對。</p><img src="sop/red-normal.jpg" alt="關排水" loading="lazy"></div></div><div class="st"><b>7</b><div><strong>開電源</strong></div></div><div class="st"><b>8</b><div><strong>記下來</strong><p>回到最上面點換掉的那一顆，按「記下來」。</p></div></div></div>
-  </details>
+  <div class="group">
+    <details>
+      <summary>更換步驟</summary>
+      <div class="body" id="steps"><div class="st"><b>1</b><div><strong>關電源</strong></div></div><div class="st"><b>2</b><div><strong>關水</strong><p>黑色把手的開關壞了，不要用。用一字螺絲起子轉它下面那顆一字止水閥，逆時鐘是關。</p><img src="sop/valve.jpg" alt="關水" loading="lazy"></div></div><div class="st"><b>3</b><div><strong>換新的</strong><p>濾芯、樹脂或愛惠普，舊的拆下、新的裝上。</p></div></div><div class="st"><b>4</b><div><strong>開水</strong><p>用一字螺絲起子把同一顆止水閥順時鐘轉開。</p></div></div><div class="st"><b>5</b><div><strong>排髒水</strong><p>紅色把手順時鐘轉成順著水管（朝下），髒水從白管排掉，大約排 3 分鐘。</p><img src="sop/red-flush.jpg" alt="排髒水" loading="lazy"></div></div><div class="st"><b>6</b><div><strong>關排水</strong><p>紅色把手轉回和水管垂直（橫的），這是正常使用的位置，壓力錶看得到壓力才對。</p><img src="sop/red-normal.jpg" alt="關排水" loading="lazy"></div></div><div class="st"><b>7</b><div><strong>開電源</strong></div></div><div class="st"><b>8</b><div><strong>記下來</strong><p>回到最上面點換掉的那一顆，按「記下來」。</p></div></div></div>
+    </details>
+    <details>
+      <summary>庫存</summary>
+      <div class="body" id="stock"><div class="sk"><span>濾芯 <small>5 微米</small></span><b>4</b></div><div class="sk"><span>樹脂</span><b>1</b></div><div class="sk"><span>愛惠普</span><b>1</b></div></div>
+    </details>
+    <details>
+      <summary>更換紀錄</summary>
+      <div class="body">
+        <table><thead><tr><th>日期</th><th>項目</th><th class="r">間隔</th><th></th></tr></thead><tbody id="list"><tr><td>2026/12/23</td><td>濾芯、樹脂</td><td class="r">125 天</td><td></td></tr><tr><td>2026/08/20</td><td>濾芯</td><td class="r">77 天</td><td></td></tr><tr><td>2026/06/04</td><td>濾芯、樹脂</td><td class="r">162 天</td><td></td></tr><tr><td>2025/12/24</td><td>濾芯、樹脂</td><td class="r">262 天</td><td></td></tr><tr><td>2025/04/06</td><td>濾芯、樹脂</td><td class="r">159 天</td><td></td></tr><tr><td>2024/10/29</td><td>濾芯</td><td class="r">94 天</td><td></td></tr><tr><td>2024/07/27</td><td>濾芯、樹脂</td><td class="r">110 天</td><td></td></tr><tr><td>2024/04/08</td><td>濾芯、樹脂</td><td class="r">89 天</td><td></td></tr><tr><td>2024/01/10</td><td>濾芯、樹脂</td><td class="r">71 天</td><td></td></tr><tr><td>2023/10/31</td><td>濾芯</td><td class="r">104 天</td><td></td></tr><tr><td>2023/07/19</td><td>濾芯、樹脂、愛惠普</td><td class="r">83 天</td><td></td></tr><tr><td>2023/04/27</td><td>濾芯、樹脂</td><td class="r">106 天</td><td></td></tr><tr><td>2023/01/11</td><td>濾芯、樹脂</td><td class="r">66 天</td><td></td></tr><tr><td>2022/11/06</td><td>濾芯、樹脂</td><td class="r"></td><td></td></tr></tbody></table>
+        <div class="foot"><button class="sm" onclick="exportData()">匯出資料庫</button></div>
+      </div>
+    </details>
+  </div>
 </div>
 
 <script src="飲水機濾芯資料庫.js"></script>
@@ -195,26 +220,39 @@ var sel = {};
 function pick(name) { sel[name] = !sel[name]; render(); }
 function render() {
   recs.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
-  var today = day(todayStr()), stats = "", soon = [], any = false;
+  var today = day(todayStr()), stats = "", soon = [], any = false, due = [], near = null, C = 2 * Math.PI * 34;
   ITEMS.forEach(function (name) {
     var ds = recs.filter(function (r) { return r.items.indexOf(name) >= 0; }).map(function (r) { return day(r.date); });
-    var m = CYCLE[name], big = "-", line = "";
-    var due = false;
+    var m = CYCLE[name], big = "-", unit = "", line = "", frac = 0, isDue = false;
     if (ds.length && m) {
-      var next = addCycle(ds[ds.length - 1], m), left = next - today;
-      due = left <= 0;
+      var last = ds[ds.length - 1], next = addCycle(last, m), left = next - today, md = slash(fromDay(next)).slice(5);
+      isDue = left <= 0;
+      frac = isDue ? 1 : Math.max(0.03, Math.min(1, left / (next - last)));
       big = left === 0 ? "今天" : Math.abs(left);
-      line = left > 0 ? "天後換 " + slash(fromDay(next)).slice(5) : (left === 0 ? "該換了" : "天前該換");
+      unit = left > 0 ? "天" : (left < 0 ? "天前" : "");
+      line = left > 0 ? md + " 換" : "該換了";
+      if (isDue) due.push({ name: name, left: left });
+      else if (!near || left < near.left) near = { name: name, left: left, md: md };
     }
     if (sel[name]) any = true;
-    stats += '<div class="stat' + (due ? ' due' : '') + (sel[name] ? ' on' : '') + '" onclick="pick(\'' + name + '\')"><div class="n">' + name + '</div>' +
-      '<div class="d">' + big + '</div><div class="l">' + line + '</div></div>';
+    stats += '<div class="stat' + (isDue ? ' due' : '') + (sel[name] ? ' on' : '') + '" onclick="pick(\'' + name + '\')"><div class="n">' + name + '</div>' +
+      '<div class="ring"><svg viewBox="0 0 80 80"><circle class="bg" cx="40" cy="40" r="34"/><circle class="fg" cx="40" cy="40" r="34" stroke-dasharray="' + (C * frac).toFixed(1) + ' ' + C.toFixed(1) + '"/></svg>' +
+      '<div class="d' + (String(big).length > 3 || big === "今天" ? ' long' : '') + '">' + big + (unit ? '<small>' + unit + '</small>' : '') + '</div></div>' +
+      '<div class="l">' + line + '</div></div>';
   });
   document.getElementById("stats").innerHTML = stats;
+  var nx = document.getElementById("next");
+  nx.className = "next" + (due.length ? " due" : "");
+  if (due.length) {
+    var worst = Math.max.apply(null, due.map(function (x) { return -x.left; }));
+    nx.innerHTML = '<div class="k">現在該換</div><div class="v">' + due.map(function (x) { return x.name; }).join("、") + '</div><div class="s">' + (worst ? "已過 " + worst + " 天" : "今天") + '</div>';
+  } else if (near) {
+    nx.innerHTML = '<div class="k">下一個要換</div><div class="v">' + near.name + '</div><div class="s">' + near.left + ' 天後・' + near.md + '</div>';
+  } else nx.innerHTML = "";
   document.getElementById("act").hidden = !any;
   ITEMS.forEach(function (name) { if (!(Number(stock[name]) > 0)) soon.push(name); });
   var buy = document.getElementById("buy");
-  buy.hidden = !soon.length; buy.textContent = soon.length ? "要先買 " + soon.join("、") : "";
+  buy.hidden = !soon.length; buy.textContent = soon.length ? "要先買　" + soon.join("、") : "";
 
   document.getElementById("stock").innerHTML = ITEMS.map(function (name) {
     var n = Number(stock[name]) || 0;
