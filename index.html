@@ -143,7 +143,20 @@ td.r, th.r { text-align:right; }
   </div>
 </div>
 
-<script src="飲水機濾芯資料庫.js"></script>
+<script>
+/* 版本：每次發佈都改這個字串。開啟時去抓最新的網頁比對，不一樣就自動換成新版，資料庫檔也每次重抓 */
+var VER = "2026-12-31a";
+document.write('<script src="飲水機濾芯資料庫.js?t=' + Date.now() + '"><\/script>');
+function checkVer() {
+  if (!/^https?:/.test(location.protocol)) return;
+  fetch(location.pathname + "?t=" + Date.now(), { cache: "no-store" }).then(function (r) { return r.text(); }).then(function (t) {
+    var m = /var VER = "([^"]+)"/.exec(t);
+    if (m && m[1] !== VER && location.search.indexOf("v=" + m[1]) < 0) location.replace(location.pathname + "?v=" + m[1] + location.hash);
+  }).catch(function () {});
+}
+checkVer();
+document.addEventListener("visibilitychange", function () { if (!document.hidden) checkVer(); });
+</script>
 <script>
 var DB = window.FILTER_DB;
 var ITEMS = DB ? DB.items : [];
