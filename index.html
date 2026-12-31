@@ -43,7 +43,18 @@ h1 { font-size:15px; font-weight:600; margin:0; letter-spacing:.1em; opacity:.85
 .stat.due .fg { stroke:var(--warn); }
 .stat.due .d, .stat.due .d small, .stat.due .l { color:var(--warn); }
 .stat.on { border-color:var(--main); background:var(--soft); }
-#act { display:flex; gap:10px; margin-top:12px; background:#fff; border-radius:18px; padding:12px; box-shadow:0 8px 20px rgba(11,79,74,.10); }
+#go { display:block; width:100%; height:54px; margin-top:12px; border:0; border-radius:16px; background:var(--main); color:#fff; font-size:18px; font-weight:700; box-shadow:0 8px 20px rgba(11,79,74,.18); }
+#sheet { position:fixed; inset:0; z-index:30; display:flex; align-items:flex-end; justify-content:center; background:rgba(8,40,37,.45); }
+.sh { width:100%; max-width:560px; background:#fff; border-radius:24px 24px 0 0; padding:22px 18px calc(18px + env(safe-area-inset-bottom)); }
+.sh > b { display:block; font-size:19px; margin-bottom:14px; }
+.chips { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:12px; }
+.chips button { height:56px; border:2px solid var(--line); border-radius:14px; background:#fff; font-size:17px; font-weight:700; color:var(--ink); }
+.chips button.on { border-color:var(--main); background:var(--main); color:#fff; }
+.sh input[type=date] { display:block; width:100%; margin-bottom:14px; }
+.shb { display:flex; gap:10px; }
+.shb button { flex:1 1 0; height:52px; border-radius:14px; font-size:17px; }
+.shb button.main:disabled { opacity:.4; }
+#toast { position:fixed; left:50%; bottom:calc(28px + env(safe-area-inset-bottom)); transform:translateX(-50%); z-index:40; background:var(--deep); color:#fff; font-weight:700; padding:12px 20px; border-radius:999px; box-shadow:0 8px 20px rgba(0,0,0,.2); white-space:nowrap; }
 #buy { margin-top:12px; background:#FFF1E6; color:var(--warn); font-weight:700; border-radius:14px; padding:12px 16px; }
 .group { margin-top:14px; background:#fff; border-radius:18px; overflow:hidden; box-shadow:0 2px 10px rgba(11,79,74,.06); }
 details + details { border-top:1px solid var(--line); }
@@ -118,16 +129,13 @@ td.r, th.r { text-align:right; }
 </div></header>
 <div class="wrap">
   <div class="stats" id="stats"><div class="stat"><div class="n">濾芯</div><div class="l">2027/02/28</div></div><div class="stat"><div class="n">樹脂</div><div class="l">2027/03/10</div></div><div class="stat"><div class="n">愛惠普</div><div class="l">2027/12/24</div></div></div>
-  <div id="act" hidden>
-    <input type="date" id="fDate">
-    <button class="main" onclick="addRec()">記下來</button>
-  </div>
+  <button type="button" id="go" onclick="openSheet()">記下來</button>
   <div id="buy" hidden></div>
 
   <div class="group">
     <details>
       <summary>更換步驟</summary>
-      <div class="body" id="steps"><div class="st"><b>1</b><div><strong>關電源</strong></div></div><div class="st"><b>2</b><div><strong>關水</strong><p>黑色把手的開關壞了，不要用。用一字螺絲起子轉它下面那顆一字止水閥，逆時鐘是關。</p><img src="sop/valve.jpg" alt="關水" loading="lazy"></div></div><div class="st"><b>3</b><div><strong>換新的</strong><p>濾芯、樹脂或愛惠普，舊的拆下、新的裝上。</p></div></div><div class="st"><b>4</b><div><strong>開水</strong><p>用一字螺絲起子把同一顆止水閥順時鐘轉開。</p></div></div><div class="st"><b>5</b><div><strong>排髒水</strong><p>紅色把手順時鐘轉成順著水管（朝下），髒水從白管排掉，大約排 3 分鐘。</p><img src="sop/red-flush.jpg" alt="排髒水" loading="lazy"></div></div><div class="st"><b>6</b><div><strong>關排水</strong><p>紅色把手轉回和水管垂直（橫的），這是正常使用的位置，壓力錶看得到壓力才對。</p><img src="sop/red-normal.jpg" alt="關排水" loading="lazy"></div></div><div class="st"><b>7</b><div><strong>開電源</strong></div></div><div class="st"><b>8</b><div><strong>記下來</strong><p>回到最上面點換掉的那一顆，按「記下來」。</p></div></div></div>
+      <div class="body" id="steps"><div class="st"><b>1</b><div><strong>關電源</strong></div></div><div class="st"><b>2</b><div><strong>關水</strong><p>黑色把手的開關壞了，不要用。用一字螺絲起子轉它下面那顆一字止水閥，逆時鐘是關。</p><img src="sop/valve.jpg" alt="關水" loading="lazy"></div></div><div class="st"><b>3</b><div><strong>換新的</strong><p>濾芯、樹脂或愛惠普，舊的拆下、新的裝上。</p></div></div><div class="st"><b>4</b><div><strong>開水</strong><p>用一字螺絲起子把同一顆止水閥順時鐘轉開。</p></div></div><div class="st"><b>5</b><div><strong>排髒水</strong><p>紅色把手順時鐘轉成順著水管（朝下），髒水從白管排掉，大約排 3 分鐘。</p><img src="sop/red-flush.jpg" alt="排髒水" loading="lazy"></div></div><div class="st"><b>6</b><div><strong>關排水</strong><p>紅色把手轉回和水管垂直（橫的），這是正常使用的位置，壓力錶看得到壓力才對。</p><img src="sop/red-normal.jpg" alt="關排水" loading="lazy"></div></div><div class="st"><b>7</b><div><strong>開電源</strong></div></div><div class="st"><b>8</b><div><strong>記下來</strong></div></div></div>
     </details>
     <details>
       <summary>庫存</summary>
@@ -143,9 +151,16 @@ td.r, th.r { text-align:right; }
   </div>
 </div>
 
+<div id="sheet" hidden onclick="if(event.target===this)closeSheet()"><div class="sh">
+  <b>換了哪一個</b>
+  <div class="chips" id="chips"></div>
+  <input type="date" id="fDate">
+  <div class="shb"><button type="button" onclick="closeSheet()">取消</button><button type="button" class="main" id="ok" onclick="addRec()">確定</button></div>
+</div></div>
+<div id="toast" hidden></div>
 <script>
 /* 版本：每次發佈都改這個字串。開啟時去抓最新的網頁比對，不一樣就自動換成新版，資料庫檔也每次重抓 */
-var VER = "2026-12-31b";
+var VER = "2026-12-31c";
 document.write('<script src="飲水機濾芯資料庫.js?t=' + Date.now() + '"><\/script>');
 function checkVer() {
   if (!/^https?:/.test(location.protocol)) return;
@@ -230,7 +245,11 @@ function addCycle(last, m) {
 function cycleText(m) { return m % 12 === 0 ? "每 " + (m / 12) + " 年換" : "每 " + m + " 個月換"; }
 
 var sel = {};
-function pick(name) { sel[name] = !sel[name]; render(); }
+function pick(name) { sel[name] = !sel[name]; document.getElementById("sheet").hidden = false; render(); }
+function openSheet() { document.getElementById("sheet").hidden = false; render(); }
+function closeSheet() { sel = {}; document.getElementById("sheet").hidden = true; document.getElementById("fDate").value = todayStr(); render(); }
+var toastT = 0;
+function toast(t) { var e = document.getElementById("toast"); e.textContent = t; e.hidden = false; clearTimeout(toastT); toastT = setTimeout(function () { e.hidden = true; }, 2500); }
 function render() {
   recs.sort(function (a, b) { return a.date < b.date ? -1 : (a.date > b.date ? 1 : 0); });
   var today = day(todayStr()), stats = "", soon = [], any = false, due = [], near = null, C = 2 * Math.PI * 34;
@@ -262,7 +281,8 @@ function render() {
   } else if (near) {
     nx.innerHTML = '<div class="k">下一個要換</div><div class="v">' + near.name + '</div><div class="s">' + near.left + ' 天後・' + near.md + '</div>';
   } else nx.innerHTML = "";
-  document.getElementById("act").hidden = !any;
+  document.getElementById("chips").innerHTML = ITEMS.map(function (name) { return '<button type="button"' + (sel[name] ? ' class="on"' : '') + ' onclick="sel[\'' + name + '\']=!sel[\'' + name + '\'];render()">' + name + '</button>'; }).join("");
+  document.getElementById("ok").disabled = !any;
   ITEMS.forEach(function (name) { if (!(Number(stock[name]) > 0)) soon.push(name); });
   var buy = document.getElementById("buy");
   buy.hidden = !soon.length; buy.textContent = soon.length ? "要先買　" + soon.join("、") : "";
@@ -275,7 +295,7 @@ function render() {
   document.getElementById("steps").innerHTML = (DB.steps || []).map(function (s, i) {
     if (typeof s === "string") s = { t: s };
     return '<div class="st"><b>' + (i + 1) + '</b><div><strong>' + s.t + '</strong>' + (s.d ? '<p>' + s.d + '</p>' : '') + (s.img ? '<img src="' + s.img + '" alt="' + s.t + '" loading="lazy">' : '') + '</div></div>';
-  }).join("");
+  }).join("") + '<button type="button" class="main" style="display:block;width:100%;margin-top:16px" onclick="openSheet()">換好了，記下來</button>';
 
   var rows = "";
   for (var i = recs.length - 1; i >= 0; i--) {
@@ -288,12 +308,11 @@ function render() {
 function addRec() {
   var d = document.getElementById("fDate").value, items = ITEMS.filter(function (n) { return sel[n]; });
   if (!d || !items.length) return;
-  if (!confirm(items.join("、") + (d === todayStr() ? " 是今天換的嗎？" : " 是 " + slash(d) + " 換的嗎？"))) return;
   var r = { date: d, items: items }, k = kOf(r), di = loc.dels.indexOf(k);
   if (di >= 0) loc.dels.splice(di, 1); else loc.adds.push(r);
   items.forEach(function (x) { stock[x] = Math.max(0, (Number(stock[x]) || 0) - 1); }); loc.stock = stock; loc.sd = Date.now() + Math.random(); mark(r, { date: d, items: items });
-  sel = {}; document.getElementById("fDate").value = todayStr();
-  save(); build(); render(); sync();
+  save(); build(); closeSheet(); sync();
+  toast("已記下 " + items.join("、") + " " + slash(d).slice(5));
 }
 function delRec(i) {
   if (!confirm("刪除 " + slash(recs[i].date) + " 這筆？")) return;
